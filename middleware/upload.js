@@ -3,15 +3,10 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 
-// Profile images folder
-const uploadDir = path.join(
-  __dirname,
-  "..",
-  "uploads",
-  "profiles"
-);
+// Vercel temporary uploads directory
+const uploadDir = path.join("/tmp", "uploads", "profiles");
 
-// Create folder automatically
+// Create directory if it doesn't exist
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
@@ -25,11 +20,12 @@ const storage = multer.diskStorage({
   filename: (req, file, cb) => {
     const extension = path.extname(file.originalname).toLowerCase();
 
-    const uniqueName =
-      `profile-${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`;
+    const uniqueName = `profile-${Date.now()}-${Math.round(
+      Math.random() * 1e9
+    )}${extension}`;
 
     cb(null, uniqueName);
-  }
+  },
 });
 
 // Only allow image files
@@ -38,7 +34,7 @@ const fileFilter = (req, file, cb) => {
     "image/jpeg",
     "image/png",
     "image/webp",
-    "image/gif"
+    "image/gif",
   ];
 
   if (allowedTypes.includes(file.mimetype)) {
@@ -52,8 +48,8 @@ const upload = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 5 * 1024 * 1024 // 5 MB
-  }
+    fileSize: 5 * 1024 * 1024, // 5 MB
+  },
 });
 
 module.exports = upload;
