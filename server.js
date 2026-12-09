@@ -26,14 +26,34 @@ app.get("/", (_req, res) => res.json({
   endpoints: ["/api/auth", "/api/users", "/api/ads", "/api/plans", "/api/memberships", "/api/feedback", "/api/email", "/api/admin"]
 }));
 
-app.use("/api/auth", require("./routes/authRoutes"));
-app.use("/api/users", require("./routes/userRoutes"));
-app.use("/api/ads", require("./routes/adRoutes"));
-app.use("/api/plans", require("./routes/planRoutes"));
-app.use("/api/memberships", require("./routes/membershipRoutes"));
-app.use("/api/feedback", require("./routes/feedbackRoutes"));
-app.use("/api/email", require("./routes/emailRoutes"));
-app.use("/api/admin", require("./routes/adminRoutes"));
+// Route mounts support both /api/... (recommended) and legacy /... paths.
+const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
+const adRoutes = require("./routes/adRoutes");
+const planRoutes = require("./routes/planRoutes");
+const membershipRoutes = require("./routes/membershipRoutes");
+const feedbackRoutes = require("./routes/feedbackRoutes");
+const emailRoutes = require("./routes/emailRoutes");
+const adminRoutes = require("./routes/adminRoutes");
+
+app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/ads", adRoutes);
+app.use("/api/plans", planRoutes);
+app.use("/api/memberships", membershipRoutes);
+app.use("/api/feedback", feedbackRoutes);
+app.use("/api/email", emailRoutes);
+app.use("/api/admin", adminRoutes);
+
+// Backward compatibility for frontend builds that call routes without /api.
+app.use("/auth", authRoutes);
+app.use("/users", userRoutes);
+app.use("/ads", adRoutes);
+app.use("/plans", planRoutes);
+app.use("/memberships", membershipRoutes);
+app.use("/feedback", feedbackRoutes);
+app.use("/email", emailRoutes);
+app.use("/admin", adminRoutes);
 
 app.use((req, res) => res.status(404).json({ success: false, message: "Route not found" }));
 app.use((err, _req, res, _next) => {
