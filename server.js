@@ -7,12 +7,24 @@ const connectDB = require("./config/db");
 const app = express();
 app.set("trust proxy", 1);
 
-const allowedOrigins = (process.env.CLIENT_URL || "https://helusic.vercel.app,http://localhost:5173,http://localhost:5174,http://localhost:5175")
-  .split(",").map(v => v.trim()).filter(Boolean);
+const configuredOrigins = (process.env.CLIENT_URL || "")
+  .split(",").map(v => v.trim().replace(/\/$/, "")).filter(Boolean);
+const allowedOrigins = new Set([
+  "https://helusic.vercel.app",
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://localhost:5175",
+  ...configuredOrigins
+]);
 
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    // Allow server-to-server / same-origin requests and explicitly trusted app URLs.
+    // Also allow Helusic's own Vercel preview deployments for QA.
+    const isHelusicPreview = /^https:\/\/helusic-[a-z0-9-]+\.vercel\.app$/i.test(origin || "");
+    if (!origin || allowedOrigins.has(origin.replace(/\/$/, "")) || isHelusicPreview) {
+      return callback(null, true);
+    }
     return callback(new Error("Origin not allowed by CORS"));
   },
   credentials: true
