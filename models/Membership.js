@@ -33,7 +33,7 @@ const membershipSchema = new mongoose.Schema(
 
     source: {
       type: String,
-      enum: ["admin", "manual", "purchase"],
+      enum: ["admin", "manual", "purchase", "redeem"],
       default: "manual"
     }
 
