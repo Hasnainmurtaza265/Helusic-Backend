@@ -4,5 +4,7 @@ module.exports = mongoose.model("EmailLog", new mongoose.Schema({
   to: { type: String, required: true },
   subject: { type: String, required: true },
   status: { type: String, enum: ["sent", "failed"], required: true },
-  error: { type: String, default: "" }
+  error: { type: String, default: "" },
+  campaign: { type: Boolean, default: false },
+  audience: { type: String, default: "" }
 }, { timestamps: true }));
