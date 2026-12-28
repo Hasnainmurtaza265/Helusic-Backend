@@ -19,7 +19,7 @@ exports.create = async (req, res) => {
 
   const code = String(req.body.code || makeCode()).trim().toUpperCase().replace(/\\s+/g, "");
   if (!/^[A-Z0-9-]{5,40}$/.test(code)) return res.status(400).json({ success: false, message: "Code must be 5–40 characters (letters, numbers or hyphens)." });
-  const expiresAt = req.body.expiresAt ? new Date(req.body.expiresAt) : null;
+  const expiresAt = req.body.expiresAt ? new Date(String(req.body.expiresAt).length === 10 ? String(req.body.expiresAt) + "T23:59:59.999" : req.body.expiresAt) : null;
   if (expiresAt && (Number.isNaN(expiresAt.getTime()) || expiresAt <= new Date())) return res.status(400).json({ success: false, message: "Expiry must be a future date." });
   try {
     const item = await RedeemCode.create({ code, plan: plan._id, expiresAt, active: true });
