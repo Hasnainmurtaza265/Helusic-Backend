@@ -73,15 +73,22 @@ exports.adminSend = async (req, res) => {
   const html = buildEmail(blocks);
   const text = blocks.map(b => [b.text, b.url, b.href, b.linkUrl].filter(Boolean).join(" ")).filter(Boolean).join("\n\n") || "Open this email in an HTML-compatible email client.";
   let sent = 0, failed = 0;
-  for (const recipient of recipients) {
+  const batches = [];
+  for (let i = 0; i < recipients.length; i += 40) batches.push(recipients.slice(i, i + 40));
+  for (const batch of batches) {
+    let status = "sent", errorMessage = "";
     try {
-      await sendMail({ to: recipient.email, subject: subject.trim(), html, text });
-      await EmailLog.create({ user: req.user._id, to: recipient.email, subject: subject.trim(), status: "sent", campaign: true, audience });
-      sent++;
+      await sendMail({ to: process.env.SMTP_FROM || process.env.SMTP_USER, bcc: batch.map(r => r.email), subject: subject.trim(), html, text });
+      sent += batch.length;
     } catch (error) {
-      await EmailLog.create({ user: req.user._id, to: recipient.email, subject: subject.trim(), status: "failed", error: String(error.message || "Email failed").slice(0, 500), campaign: true, audience });
-      failed++;
+      status = "failed";
+      errorMessage = String(error.message || "Email failed").slice(0, 500);
+      failed += batch.length;
     }
+    await EmailLog.insertMany(batch.map(recipient => ({
+      user: req.user._id, to: recipient.email, subject: subject.trim(),
+      status, error: errorMessage, campaign: true, audience
+    })));
   }
   res.json({ success: true, message: "Email campaign processed", audience, total: recipients.length, sent, failed });
 };
