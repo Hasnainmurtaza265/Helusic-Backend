@@ -12,6 +12,7 @@ const feedback = require("../controllers/feedbackController");
 const email = require("../controllers/emailController");
 const ads = require("../controllers/adController");
 const plans = require("../controllers/planController");
+const redeemCodes = require("../controllers/redeemCodeController");
 
 router.use(auth, admin);
 
