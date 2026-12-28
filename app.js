@@ -19,9 +19,8 @@ const allowedOrigins = new Set([
 
 app.use(cors({
   origin(origin, callback) {
-    const isHelusicPreview = /^https:\/\/helusic-[a-z0-9-]+\.vercel\.app$/i.test(origin || "");
-    const isAdminPreview = /^https:\/\/helusic-admin(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(origin || "");
-    if (!origin || allowedOrigins.has(origin.replace(/\/$/, "")) || isHelusicPreview || isAdminPreview) {
+    const isHelusicVercelOrigin = /^https:\/\/[a-z0-9-]*helusic[a-z0-9-]*\.vercel\.app$/i.test(origin || "");
+    if (!origin || allowedOrigins.has(origin.replace(/\/$/, "")) || isHelusicVercelOrigin) {
       return callback(null, true);
     }
     return callback(new Error("Origin not allowed by CORS"));
