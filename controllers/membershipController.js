@@ -72,7 +72,7 @@ const grantMembership = async ({ user, plan, days, source = "admin" }) => {
     planName: plan.name,
     startsAt: now,
     expiresAt,
-    source: "admin",
+    source,
     status: "active"
   });
 
