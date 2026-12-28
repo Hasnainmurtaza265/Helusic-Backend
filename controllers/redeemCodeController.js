@@ -51,7 +51,7 @@ exports.redeem = async (req, res) => {
   }
 
   try {
-    if (!claimed.plan || !claimed.plan.active) throw Object.assign(new Error("The linked plan is no longer active."), { statusCode: 409 });
+    if (!claimed.plan || !claimed.plan.active) throw Object.assign(new Error("The linked plan is no longer active."), { status: 409 });
     const membership = await grantMembership({ user: req.user, plan: claimed.plan, source: "redeem" });
     return res.status(200).json({
       success: true,
