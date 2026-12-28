@@ -30,7 +30,7 @@ const expireMembership = async (user) => {
 };
 
 // Helper: membership grant karna
-const grantMembership = async ({ user, plan, days }) => {
+const grantMembership = async ({ user, plan, days, source = "admin" }) => {
   const duration = Number(days || plan.durationDays);
 
   if (!Number.isInteger(duration) || duration < 1) {
