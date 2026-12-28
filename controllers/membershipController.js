@@ -330,3 +330,5 @@ exports.grantByEmail = async (req, res) => {
     membership
   });
 };
+
+exports.grantMembership = grantMembership;
