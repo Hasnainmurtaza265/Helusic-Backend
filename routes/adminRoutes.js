@@ -42,6 +42,10 @@ router.post("/plans", a(plans.create));
 router.patch("/plans/:id", a(plans.update));
 router.delete("/plans/:id", a(plans.remove));
 
+// One-time redeem codes
+router.get("/redeem-codes", a(redeemCodes.adminList));
+router.post("/redeem-codes", a(redeemCodes.create));
+
 // Feedback
 router.get("/feedback", a(feedback.adminList));
 router.patch("/feedback/:id", a(feedback.update));
